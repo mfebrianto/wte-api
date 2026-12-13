@@ -69,7 +69,19 @@ Decide these at the step where they're first needed; Claude explains the options
 | AWS CDK (via npx, no global install needed) | `npx cdk --version` |
 | Android Studio (includes the JDK and Android SDK) | Opens, and an emulator or a phone with USB debugging connects |
 
-**Accounts:** AWS (root MFA on, plus a separate deploy user), Google Cloud (2-step verification on, billing linked), GitHub (or another git host), Firebase (for App Distribution).
+**Accounts:** AWS (sign-in through Google with 2-step verification; CLI via `aws login`, no access keys), Google Cloud (2-step verification on, billing linked), GitHub (or another git host), Firebase (for App Distribution).
+
+**How wte's AWS access works (found during step 0):**
+* The AWS account is part of an AWS Organization. wte lives in the member account "New Project"; IAM Identity Center sits in the "Identity Delegated Admin" account.
+* Console access to New Project comes from the role `AccountFullAccessRole`, not from Identity Center permission sets. That's why `aws configure sso` said "No AWS accounts are available to you", and why an SCP blocks enabling a new Identity Center.
+* The CLI uses **`aws login --profile wte-dev`** (CLI 2.32+). It turns the console sign-in into temporary credentials, refreshed every 15 min for up to 12 h. `~/.aws/config` holds only `login_session` + `region`; the cache is in `~/.aws/login/cache/`. Sign out with `aws logout --profile wte-dev`.
+* **Watch out:** If CDK (or another tool) can't read a `login_session` profile, add a second profile that borrows its credentials:
+  ```ini
+  [profile wte-dev-process]
+  credential_process = aws configure export-credentials --profile wte-dev --format process
+  region = ap-southeast-2
+  ```
+* Docs: [Login with console credentials](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
 
 ---
 
@@ -78,7 +90,7 @@ Each step is small and ends with something you can check. **Don't start a step u
 
 | # | Step | You'll learn | Check |
 |---|---|---|---|
-| 0 | **Accounts & safety:** AWS root MFA, deploy user, CLI profile. Google Cloud project, billing, Places API (New), restricted key, lower quotas, budget alert | Account security, cloud billing | `aws sts get-caller-identity` shows the deploy user, not root |
+| 0 | **Accounts & safety:** AWS sign-in secured, CLI profile `wte-dev` via `aws login`. Google Cloud project, billing, Places API (New), restricted key, lower quotas, budget alert | Account security, temporary credentials, cloud billing | `aws sts get-caller-identity --profile wte-dev` shows an assumed role in the wte account, not root |
 | 1 | **Repo by hand:** `git init`, `.gitignore`, `npm init`, TypeScript config, folder layout from 0.0.1.md | Node/TypeScript project structure | `npx tsc --noEmit` runs clean |
 | 2 | **CDK skeleton:** app + empty stack, `cdk bootstrap`, first `cdk deploy` | CloudFormation, synth vs deploy, bootstrap | Empty stack visible in the CloudFormation console |
 | 3 | **Health endpoint:** REST API + one Lambda for `GET /v1/health` | Lambda proxy integration: event in, response out | `curl` returns `200` |
