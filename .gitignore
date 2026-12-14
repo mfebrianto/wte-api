@@ -1,0 +1,20 @@
+# Dependencies — reinstalled from package-lock.json with `npm ci`
+node_modules/
+
+# CDK output — the generated CloudFormation templates and bundled Lambda code
+cdk.out/
+
+# Test coverage reports
+coverage/
+
+# Secrets and local settings — never commit
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
