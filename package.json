@@ -1,0 +1,16 @@
+{
+  "name": "wte-api",
+  "version": "0.0.1",
+  "private": true,
+  "description": "wte (where-to-eat) backend: API Gateway, Lambda and DynamoDB, deployed with AWS CDK",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
