@@ -157,3 +157,9 @@ The key ideas from planning, in one line each. Details are in the linked plan se
 | Least privilege | Each Lambda gets only the permissions it needs | 0.0.1 — Security |
 | Cold start | The first request to a new Lambda instance is slower, so load secrets once and reuse them | 0.0.1 — Infrastructure |
 | Contract-first | Write the OpenAPI spec first; both backend types and the Android client come from it | step0 — Decisions |
+| Temporary credentials | `aws login` / SSO hand out keys that expire in hours; permanent access keys never expire, so they're what leaks | technical-notes — Prerequisites |
+| SSO region vs deploy region | Where you sign in (Identity Center's region, e.g. us-east-1) isn't where resources live (ap-southeast-2) | technical-notes — Prerequisites |
+| Parameter Store vs Secrets Manager | Both store secrets encrypted; Parameter Store Standard is free, Secrets Manager costs per secret and adds auto-rotation (useful for databases, not a Google key). Find it under Systems Manager → Parameter Store, in the right region | 0.0.1 — Google setup |
+| Parameter path | `/app/env/name` (e.g. `/wte/dev/...`) lets IAM grant access by prefix and keeps dev and prod secrets apart | 0.0.1 — Google setup |
+| API restriction | A Google key limited to one API can't be used for others if leaked; a blocked call says `API_KEY_SERVICE_BLOCKED` | 0.0.1 — Google setup |
+| Keeping secrets out of shell history | `read -s VAR` then `"$VAR"` in the command; history records the variable name, not the value | 0.0.1 — Google setup |
