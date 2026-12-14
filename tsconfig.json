@@ -1,0 +1,72 @@
+// tsconfig.json — TypeScript settings for wte-api (written for TypeScript 7).
+// TypeScript reads this file as JSONC, so // comments are allowed.
+//
+// TypeScript 6.0 changed several defaults, and 7.0 removed the deprecated options
+// entirely, so older tsconfig examples online may break. Don't copy them in blindly.
+// Left out on purpose:
+//   - esModuleInterop: can no longer be turned off in TS 6+, nothing to set.
+//   - moduleResolution: "node": deprecated in 6.0, removed in 7.0. "module": "nodenext"
+//     below already implies moduleResolution "nodenext".
+//   - outDir / rootDir: only matter when emitting .js files, and we don't (see noEmit).
+//   - baseUrl: deprecated in 6.0, gone in 7.0.
+{
+  "compilerOptions": {
+    // ---------------------------------------------------------------------------
+    // Where the code runs: Node 26 (local, via .nvmrc) and Lambda (nodejs26.x)
+    // ---------------------------------------------------------------------------
+
+    // Which JavaScript features TypeScript assumes exist. Node 26 supports all of ES2025.
+    // Also sets the default "lib": types for modern built-ins (Set methods, iterator
+    // helpers) and NO browser types (window, document), which is right for Lambda.
+    "target": "es2025",
+
+    // Follow Node's real module rules. package.json has no "type": "module", so Node
+    // treats our files as CommonJS, and TypeScript checks imports the way Node loads them.
+    // Implies "moduleResolution": "nodenext".
+    "module": "nodenext",
+
+    // TS 6+ gotcha: the default is now [] (load no @types packages). Without this line,
+    // process, Buffer and Node's fetch types are "cannot find name" errors,
+    // even with @types/node installed.
+    "types": ["node"],
+
+    // ---------------------------------------------------------------------------
+    // Type safety
+    // ---------------------------------------------------------------------------
+
+    // All strict checks, most importantly strictNullChecks: a value that might be
+    // null/undefined must be checked before use. Default in TS 6+, written here
+    // so the intent is obvious.
+    "strict": true,
+
+    // NOT part of "strict". Makes places[0] typed as Place | undefined, because Google
+    // can return an empty list. Without it, TypeScript assumes the element exists,
+    // and the crash happens in production.
+    "noUncheckedIndexedAccess": true,
+
+    // ---------------------------------------------------------------------------
+    // tsc only checks types. Other tools run the code:
+    //   - Lambda code: bundled by esbuild through CDK's NodejsFunction
+    //   - CDK app and scripts: run directly with tsx (added in step 2)
+    // ---------------------------------------------------------------------------
+
+    // Write no .js files. `npm run typecheck` (tsc --noEmit) is only a checker.
+    "noEmit": true,
+
+    // esbuild and tsx translate ONE file at a time, with no type info from other files.
+    // This makes tsc flag code that only works with whole-project types
+    // (e.g. re-exporting a type without `export type`).
+    "isolatedModules": true,
+
+    // Don't type-check .d.ts files inside node_modules. aws-cdk-lib ships huge type
+    // files, and conflicts between libraries' types aren't ours to fix.
+    // Our own code is still fully checked.
+    "skipLibCheck": true
+  },
+
+  // Folders from the code layout in plans/0.0.1.md. Anything outside them
+  // (node_modules, cdk.out) is never checked.
+  // Until at least one .ts file exists in these folders, tsc reports
+  // TS18003 "No inputs were found", which is expected (fixed in step 1.6).
+  "include": ["bin", "lib", "src", "scripts", "test"]
+}
